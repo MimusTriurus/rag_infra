@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: confluence-scrapper-v9
+  labels:
+    app: rag-extract
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      containers:
+        - name: confluence-scrapper
+          image: stendhalsyndromestudio/etl_confluence_scrapper
+          args: ["python", "main.py"]
+          env:
+            - name: CONFLUENCE_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: infra-creds
+                  key: confluence_token
+            - name: MINIO_ENDPOINT
+              value: "minio-service:9000"
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: infra-creds
+                  key: accesskey
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: infra-creds
+                  key: secretkey
+            - name: BUCKET_NAME
+              value: "test-bucket"
+      restartPolicy: Never
